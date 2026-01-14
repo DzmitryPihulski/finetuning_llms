@@ -1,0 +1,12 @@
+# Logs
+job_logs/
+*.err
+*.out
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*

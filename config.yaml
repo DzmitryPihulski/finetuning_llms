@@ -1,0 +1,73 @@
+slurm_config:
+  slurm_file_name: generated.slurm # which name to use for generated slurm file
+
+  #Standard slurm options for wcss, --verbosity flag is already activated
+  job-name: dl
+  time: 4-00:00:00
+  nodes: 1
+  exclude: r16-11,r16-12,r16-13,r16-14
+  gres: gpu:hopper:1,storage:local:120G,storage:lustre:1
+  ntasks-per-node: 1
+  cpus-per-task: 16
+  mem: 950G
+  partition: lem-gpu
+  output: job_logs/job-%j.out
+  error: job_logs/job-%j.err
+
+
+folder_full_path: /lustre/pd03/hpc-tomasznaskret-1743501581/dpihulski/studia_deep_learning # The name of the folder where the src folder, this config.yaml and submit_job.py are. Used for binding it to the container.
+
+image_name: /home/$USER/dp_storage/images/universal_1.sif # The path of the .sif file to use for sft
+
+
+run_config:
+  model_name: 
+  tokenizer_name: 
+  dataset_name: llmsql-bench/llmsql-benchmark-finetune-ready
+
+  WANDB_PROJECT: "" 
+  WANDB_LOG_MODEL: "false"
+  WANDB_NAME: ""
+
+  use_lora: false
+  lora_config:
+    task_type: CAUSAL_LM
+    r: 64
+    lora_alpha: 128
+    target_modules: all-linear
+    use_dora: true
+  
+  sft_args:
+    num_train_epochs: 10
+    per_device_train_batch_size: 16
+    gradient_accumulation_steps: 8
+    per_device_eval_batch_size: 32
+    learning_rate: !!float 5e-6
+    lr_scheduler_kwargs:
+      min_lr_rate: 0.0
+    bf16: True
+    logging_steps: 1
+    eval_steps: 0.05
+    save_strategy: epoch
+    save_total_limit: 6
+    logging_strategy: steps
+    eval_strategy: steps
+    optim: adamw_bnb_8bit
+    weight_decay: 0.1
+    warmup_ratio: 0.05
+    lr_scheduler_type: cosine_with_min_lr
+    max_grad_norm: 1.0
+    max_length: 2048
+    seed: 42
+    use_liger_kernel: True
+    data_seed: 42
+    packing: False
+    # half_precision_backend: auto
+    dataloader_drop_last: False
+    dataloader_num_workers: 12
+    dataloader_pin_memory: True
+    completion_only_loss: True
+    group_by_length: False
+    remove_unused_columns: True
+    report_to: "wandb"
+    gradient_checkpointing: True
